@@ -1,0 +1,108 @@
+--// Configuration
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+--// UI Container
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FastDropSystem"
+ScreenGui.Parent = PlayerGui
+ScreenGui.ResetOnSpawn = false
+
+--// Legit Toggle Button (Mobile Friendly)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Name = "Toggle"
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ToggleButton.Position = UDim2.new(0.02, 0, 0.15, 0)
+ToggleButton.Size = UDim2.new(0, 45, 0, 45)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Text = "Menu"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.TextSize = 12
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 8)
+ToggleCorner.Parent = ToggleButton
+
+--// Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Position = UDim2.new(0.5, -100, 0.4, -60)
+MainFrame.Size = UDim2.new(0, 200, 0, 130)
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true -- Standard dragging for mobile/PC
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "FAST DROPPER"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 14
+
+--// Input for Item Name
+local ItemInput = Instance.new("TextBox")
+ItemInput.Name = "ItemInput"
+ItemInput.Parent = MainFrame
+ItemInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ItemInput.Position = UDim2.new(0.1, 0, 0.3, 0)
+ItemInput.Size = UDim2.new(0.8, 0, 0, 30)
+ItemInput.Font = Enum.Font.Gotham
+ItemInput.PlaceholderText = "Item Name..."
+ItemInput.Text = "Sparkly Boo" -- Set default based on your example
+ItemInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+ItemInput.TextSize = 12
+
+local InputCorner = Instance.new("UICorner")
+InputCorner.Parent = ItemInput
+
+--// Action Button
+local ActionBtn = Instance.new("TextButton")
+ActionBtn.Name = "ActionBtn"
+ActionBtn.Parent = MainFrame
+ActionBtn.BackgroundColor3 = Color3.fromRGB(0, 160, 255)
+ActionBtn.Position = UDim2.new(0.1, 0, 0.65, 0)
+ActionBtn.Size = UDim2.new(0.8, 0, 0, 35)
+ActionBtn.Font = Enum.Font.GothamBold
+ActionBtn.Text = "EQUIP & DROP"
+ActionBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ActionBtn.TextSize = 14
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.Parent = ActionBtn
+
+--// Execution Logic
+local function runLogic()
+    local itemName = ItemInput.Text
+    if itemName == "" then return end
+
+    -- Use the exact table format you requested
+    local args = {
+        [1] = itemName
+    }
+
+    -- 1. Fires the Equip Remote first
+    ReplicatedStorage.RemoteEvents.Equip:FireServer(unpack(args))
+    
+    -- Small delay to ensure the server registers the equip before the drop
+    task.wait(0.05)
+    
+    -- 2. Fires the Drop Remote
+    ReplicatedStorage.RemoteEvents.Drop:FireServer(unpack(args))
+end
+
+--// Button Events
+ActionBtn.MouseButton1Click:Connect(runLogic)
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
